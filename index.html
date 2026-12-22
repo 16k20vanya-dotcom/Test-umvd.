@@ -93,21 +93,16 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwP8oMssvgIJfp8lg40zDuKaYiSk5guanfcpdAzI803fqPFYDjBkfjXmV2g2Livutmz4Q/exec';
     let state = { nick: '', expiresAt: 0, questions: [], answers: [], idx: 0, timerId: null, allRows: [] };
-
-    async function api(payload) {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+        async function api(payload) 
+        {
+      const params = new URLSearchParams();
+      Object.entries(payload).forEach(([k, v]) => {
+        params.set(k, typeof v === 'string' ? v : JSON.stringify(v));
       });
+      const res = await fetch(`${API_URL}?${params.toString()}`);
       const text = await res.text();
-      try {
-        return JSON.parse(text);
-      } catch (e) {
-        throw new Error('Google вернул не JSON (проверь доступ «Все» в развёртывании Apps Script)');
-      }
+      return JSON.parse(text);
     }
-
     async function startTest() {
       const nick = document.getElementById('nickInput').value.trim();
       const err = document.getElementById('startErr');
