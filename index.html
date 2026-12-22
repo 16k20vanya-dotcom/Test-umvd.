@@ -5,8 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Тест по уставу — Advance RP Blue</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
-    .card { max-width: 720px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 20px; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 24px;
+    }
     .hidden { display: none; }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
     .timer { font-weight: 700; font-size: 20px; color: #38bdf8; }
@@ -17,21 +34,22 @@
     .opt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px; border: 1px solid #475569; border-radius: 8px; background: #0f172a; color: #e2e8f0; cursor: pointer; }
     .opt.selected { border-color: #38bdf8; background: #0c4a6e; }
     img.qimg { max-width: 100%; border-radius: 8px; margin: 10px 0; }
-    input { padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+    input { padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; width: 100%; margin-bottom: 10px; }
     .btn { padding: 10px 16px; border: 0; border-radius: 8px; background: #38bdf8; color: #0f172a; font-weight: 700; cursor: pointer; }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
     .btn.secondary { background: #334155; color: #e2e8f0; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
     th, td { border-bottom: 1px solid #334155; padding: 8px; text-align: left; }
-    .err { color: #f87171; margin-top: 8px; }
+    .err { color: #f87171; margin-top: 10px; }
   </style>
 </head>
 <body>
   <div class="card">
     <div id="startView">
       <h2>Проверка знаний устава</h2>
-      <p>5 вопросов, 5 минут, одна попытка в сутки по МСК.</p>
+      <p>5 вопросов, 5 минут, одна попытка в сутки</p>
       <input id="nickInput" placeholder="Игровой ник (например, Ivan_Ivanov)">
-      <button class="btn" onclick="startTest()">Начать тест</button>
+      <button id="startBtn" class="btn" onclick="startTest()">Начать тест</button>
       <button class="btn secondary" onclick="toggleAdmin(true)">Для лидера</button>
       <div id="startErr" class="err"></div>
     </div>
@@ -82,28 +100,44 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      return res.json();
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error('Google вернул не JSON (проверь доступ «Все» в развёртывании Apps Script)');
+      }
     }
 
     async function startTest() {
       const nick = document.getElementById('nickInput').value.trim();
       const err = document.getElementById('startErr');
+      const btn = document.getElementById('startBtn');
       err.textContent = '';
-      const data = await api({ action: 'start', nick });
-      if (!data.ok) { err.textContent = data.error; return; }
+      btn.disabled = true;
+      btn.textContent = 'Загрузка...';
 
-      state.nick = data.nick;
-      state.expiresAt = data.expiresAt;
-      state.questions = data.questions;
-      state.answers = new Array(data.questions.length).fill(0);
-      state.idx = 0;
+      try {
+        const data = await api({ action: 'start', nick });
+        if (!data.ok) { err.textContent = data.error; return; }
 
-      document.getElementById('startView').classList.add('hidden');
-      document.getElementById('quizView').classList.remove('hidden');
-      document.getElementById('playerLabel').textContent = state.nick;
-      renderQuestion();
-      tick();
-      state.timerId = setInterval(tick, 1000);
+        state.nick = data.nick;
+        state.expiresAt = data.expiresAt;
+        state.questions = data.questions;
+        state.answers = new Array(data.questions.length).fill(0);
+        state.idx = 0;
+
+        document.getElementById('startView').classList.add('hidden');
+        document.getElementById('quizView').classList.remove('hidden');
+        document.getElementById('playerLabel').textContent = state.nick;
+        renderQuestion();
+        tick();
+        state.timerId = setInterval(tick, 1000);
+      } catch (e) {
+        err.textContent = 'Ошибка соединения: ' + (e.message || e);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Начать тест';
+      }
     }
 
     function renderQuestion() {
@@ -175,10 +209,14 @@
       const adminKey = document.getElementById('adminPass').value;
       const err = document.getElementById('adminErr');
       err.textContent = '';
-      const data = await api({ action: 'results', adminKey });
-      if (!data.ok) { err.textContent = data.error; return; }
-      state.allRows = data.results;
-      renderRows(state.allRows);
+      try {
+        const data = await api({ action: 'results', adminKey });
+        if (!data.ok) { err.textContent = data.error; return; }
+        state.allRows = data.results;
+        renderRows(state.allRows);
+      } catch (e) {
+        err.textContent = 'Ошибка соединения: ' + (e.message || e);
+      }
     }
 
     function filterPassedOnly() {
