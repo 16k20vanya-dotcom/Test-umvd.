@@ -1,229 +1,213 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Тест по уставу — Advance RP Blue</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
-      margin: 0;
-      padding: 20px;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .card {
-      width: 100%;
-      max-width: 720px;
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 24px;
-    }
-    .hidden { display: none; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .timer { font-weight: 700; font-size: 20px; color: #38bdf8; }
-    .nums { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-    .nums button { width: 38px; height: 34px; border: 0; border-radius: 6px; background: #334155; color: #fff; cursor: pointer; }
-    .nums button.active { background: #38bdf8; color: #0f172a; font-weight: 700; }
-    .nums button.done { background: #16a34a; }
-    .opt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px; border: 1px solid #475569; border-radius: 8px; background: #0f172a; color: #e2e8f0; cursor: pointer; }
-    .opt.selected { border-color: #38bdf8; background: #0c4a6e; }
-    img.qimg { max-width: 100%; border-radius: 8px; margin: 10px 0; }
-    input { padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; width: 100%; margin-bottom: 10px; }
-    .btn { padding: 10px 16px; border: 0; border-radius: 8px; background: #38bdf8; color: #0f172a; font-weight: 700; cursor: pointer; }
-    .btn:disabled { opacity: 0.6; cursor: wait; }
-    .btn.secondary { background: #334155; color: #e2e8f0; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-    th, td { border-bottom: 1px solid #334155; padding: 8px; text-align: left; }
-    .err { color: #f87171; margin-top: 10px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тест по уставу — Advance RP Blue</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.card{width:100%;max-width:720px;background:#1e293b;border-radius:12px;padding:24px}
+.hidden{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.timer{font-weight:700;font-size:20px;color:#38bdf8}
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.nums button{width:38px;height:34px;border:2px solid transparent;border-radius:6px;background:#334155;color:#fff;cursor:pointer;font-weight:600}
+.nums button.active{border-color:#38bdf8}
+.nums button.right{background:#16a34a;color:#fff}
+.nums button.wrong{background:#dc2626;color:#fff}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border:1px solid #475569;border-radius:8px;background:#0f172a;color:#e2e8f0;cursor:pointer}
+.opt.selected-right{border-color:#22c55e;background:#14532d}
+.opt.selected-wrong{border-color:#ef4444;background:#7f1d1d}
+.opt:disabled{cursor:default;opacity:.92}
+img.qimg{max-width:100%;border-radius:8px;margin:10px 0}
+input{padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;width:100%;margin-bottom:10px}
+.btn{display:inline-block;padding:10px 16px;border:0;border-radius:8px;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.secondary{background:#334155;color:#e2e8f0}
+.ustav-box{margin:14px 0;padding:12px;border-radius:8px;background:#0f172a;border:1px solid #334155;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.ustav-box span{font-size:14px;color:#cbd5e1}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th,td{border-bottom:1px solid #334155;padding:8px;text-align:left}
+.err{color:#f87171;margin-top:10px}
+</style>
 </head>
 <body>
-  <div class="card">
-    <div id="startView">
-      <h2>Проверка знаний устава</h2>
-      <p>5 вопросов, 5 минут, одна попытка в сутки</p>
-      <input id="nickInput" placeholder="Игровой ник (например, Ivan_Ivanov)">
-      <button id="startBtn" class="btn" onclick="startTest()">Начать тест</button>
-      <button class="btn secondary" onclick="toggleAdmin(true)">Для лидера</button>
-      <div id="startErr" class="err"></div>
+<div class="card">
+  <div id="startView">
+    <h2>Проверка знаний устава</h2>
+    <p>10 вопросов, 10 минут, допускается 1 ошибка, одна попытка в сутки</p>
+    <div class="ustav-box">
+      <span>Перед прохождением теоретического экзамена ознакомьтесь с действующим уставом МВД</span>
+      <a class="btn secondary" href="https://adv-rp.com" target="_blank" rel="noopener noreferrer">устав МВД</a>
     </div>
-
-    <div id="quizView" class="hidden">
-      <div class="top">
-        <div id="playerLabel"></div>
-        <div id="timer" class="timer">05:00</div>
-      </div>
-      <div id="nums" class="nums"></div>
-      <h3 id="qText"></h3>
-      <img id="qImg" class="qimg hidden" alt="Скриншот к вопросу">
-      <div id="opts"></div>
-      <div style="margin-top: 16px; display: flex; justify-content: space-between;">
-        <button class="btn secondary" onclick="step(-1)">Назад</button>
-        <button class="btn secondary" onclick="step(1)">Дальше</button>
-        <button class="btn" onclick="finishTest()">Завершить</button>
-      </div>
-    </div>
-
-    <div id="resultView" class="hidden">
-      <h2 id="resTitle"></h2>
-      <p id="resText"></p>
-      <button class="btn secondary" onclick="location.reload()">На главную</button>
-    </div>
-
-    <div id="adminView" class="hidden">
-      <h2>Список попыток</h2>
-      <input id="adminPass" type="password" placeholder="Пароль лидера">
-      <button class="btn" onclick="loadResults()">Показать</button>
-      <button class="btn secondary" onclick="filterPassedOnly()">Только сдавшие</button>
-      <button class="btn secondary" onclick="toggleAdmin(false)">Назад</button>
-      <div id="adminErr" class="err"></div>
-      <table>
-        <thead><tr><th>Ник</th><th>Дата (МСК)</th><th>Балл</th><th>Статус</th></tr></thead>
-        <tbody id="adminBody"></tbody>
-      </table>
+    <input id="nickInput" placeholder="Игровой ник (например, Ivan_Ivanov)">
+    <button id="startBtn" class="btn" onclick="startTest()">Начать тест</button>
+    <button class="btn secondary" onclick="toggleAdmin(true)">Для лидера</button>
+    <div id="startErr" class="err"></div>
+  </div>
+  <div id="quizView" class="hidden">
+    <div class="top"><div id="playerLabel"></div><div id="timer" class="timer">10:00</div></div>
+    <div id="nums" class="nums"></div>
+    <h3 id="qText"></h3>
+    <img id="qImg" class="qimg hidden" alt="Скриншот к вопросу">
+    <div id="opts"></div>
+    <div style="margin-top:16px;display:flex;justify-content:space-between">
+      <button class="btn secondary" onclick="step(-1)">Назад</button>
+      <button class="btn secondary" onclick="step(1)">Дальше</button>
     </div>
   </div>
-
-  <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzGl2cM50v36dkkKP6nIPfVPAfLVGZqqR6w8wwR7CmC5S4RAvgcD2JVH6efagab7t_p6g/exec';
-    let state = { nick: '', expiresAt: 0, questions: [], answers: [], idx: 0, timerId: null, allRows: [] };
-        async function api(payload) 
-        {
-      const params = new URLSearchParams();
-      Object.entries(payload).forEach(([k, v]) => {
-        params.set(k, typeof v === 'string' ? v : JSON.stringify(v));
-      });
-      const res = await fetch(`${API_URL}?${params.toString()}`);
-      const text = await res.text();
-      return JSON.parse(text);
-    }
-    async function startTest() {
-      const nick = document.getElementById('nickInput').value.trim();
-      const err = document.getElementById('startErr');
-      const btn = document.getElementById('startBtn');
-      err.textContent = '';
+  <div id="resultView" class="hidden">
+    <h2 id="resTitle"></h2>
+    <p id="resText"></p>
+    <button class="btn secondary" onclick="location.reload()">На главную</button>
+  </div>
+  <div id="adminView" class="hidden">
+    <h2>Список попыток</h2>
+    <input id="adminPass" type="password" placeholder="Пароль лидера">
+    <button class="btn" onclick="loadResults()">Показать</button>
+    <button class="btn secondary" onclick="filterPassedOnly()">Только сдавшие</button>
+    <button class="btn secondary" onclick="toggleAdmin(false)">Назад</button>
+    <div id="adminErr" class="err"></div>
+    <table><thead><tr><th>Ник</th><th>Дата (МСК)</th><th>Балл</th><th>Статус</th></tr></thead><tbody id="adminBody"></tbody></table>
+  </div>
+</div>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzGl2cM50v36dkkKP6nIPfVPAfLVGZqqR6w8wwR7CmC5S4RAvgcD2JVH6efagab7t_p6g/exec';
+let state = { nick: '', expiresAt: 0, questions: [], answers: [], idx: 0, timerId: null, finishing: false, allRows: [] };
+function el(id) { return document.getElementById(id); }
+async function api(payload) {
+  const params = new URLSearchParams();
+  Object.entries(payload).forEach(function(p) {
+    params.set(p[0], typeof p[1] === 'string' ? p[1] : JSON.stringify(p[1]));
+  });
+  const res = await fetch(API_URL + '?' + params.toString());
+  return JSON.parse(await res.text());
+}
+async function startTest() {
+  const nick = el('nickInput').value.trim();
+  const err = el('startErr');
+  const btn = el('startBtn');
+  err.textContent = '';
+  btn.disabled = true;
+  btn.textContent = 'Загрузка...';
+  try {
+    const data = await api({ action: 'start', nick: nick });
+    if (!data.ok) { err.textContent = data.error; return; }
+    state.nick = data.nick;
+    state.expiresAt = data.expiresAt;
+    state.questions = data.questions;
+    state.answers = new Array(data.questions.length).fill(0);
+    state.idx = 0;
+    state.finishing = false;
+    el('startView').classList.add('hidden');
+    el('quizView').classList.remove('hidden');
+    el('playerLabel').textContent = state.nick;
+    renderQuestion();
+    tick();
+    state.timerId = setInterval(tick, 1000);
+  } catch (e) {
+    err.textContent = 'Ошибка соединения: ' + (e.message || e);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Начать тест';
+  }
+}
+function renderQuestion() {
+  const nums = el('nums');
+  nums.innerHTML = '';
+  state.questions.forEach(function(item, i) {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if (i === state.idx) b.classList.add('active');
+    if (state.answers[i]) b.classList.add(state.answers[i] === Number(item.correct) ? 'right' : 'wrong');
+    b.onclick = function() { state.idx = i; renderQuestion(); };
+    nums.appendChild(b);
+  });
+  const q = state.questions[state.idx];
+  const chosen = state.answers[state.idx];
+  el('qText').textContent = (state.idx + 1) + '. ' + q.text;
+  const img = el('qImg');
+  if (q.image) { img.src = q.image; img.classList.remove('hidden'); }
+  else { img.classList.add('hidden'); img.removeAttribute('src'); }
+  const opts = el('opts');
+  opts.innerHTML = '';
+  q.options.forEach(function(text, i) {
+    const optNum = i + 1;
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.textContent = optNum + '. ' + text;
+    if (chosen) {
       btn.disabled = true;
-      btn.textContent = 'Загрузка...';
-
-      try {
-        const data = await api({ action: 'start', nick });
-        if (!data.ok) { err.textContent = data.error; return; }
-
-        state.nick = data.nick;
-        state.expiresAt = data.expiresAt;
-        state.questions = data.questions;
-        state.answers = new Array(data.questions.length).fill(0);
-        state.idx = 0;
-
-        document.getElementById('startView').classList.add('hidden');
-        document.getElementById('quizView').classList.remove('hidden');
-        document.getElementById('playerLabel').textContent = state.nick;
-        renderQuestion();
-        tick();
-        state.timerId = setInterval(tick, 1000);
-      } catch (e) {
-        err.textContent = 'Ошибка соединения: ' + (e.message || e);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Начать тест';
-      }
+      if (chosen === optNum) btn.classList.add(optNum === Number(q.correct) ? 'selected-right' : 'selected-wrong');
+    } else {
+      btn.onclick = function() { selectAnswer(optNum); };
     }
-
-    function renderQuestion() {
-      const nums = document.getElementById('nums');
-      nums.innerHTML = '';
-      state.questions.forEach((_, i) => {
-        const b = document.createElement('button');
-        b.textContent = i + 1;
-        if (i === state.idx) b.classList.add('active');
-        else if (state.answers[i]) b.classList.add('done');
-        b.onclick = () => { state.idx = i; renderQuestion(); };
-        nums.appendChild(b);
-      });
-
-      const q = state.questions[state.idx];
-      document.getElementById('qText').textContent = `${state.idx + 1}. ${q.text}`;
-      const img = document.getElementById('qImg');
-      if (q.image) { img.src = q.image; img.classList.remove('hidden'); }
-      else { img.classList.add('hidden'); img.removeAttribute('src'); }
-
-      const opts = document.getElementById('opts');
-      opts.innerHTML = '';
-      q.options.forEach((text, i) => {
-        const btn = document.createElement('button');
-        btn.className = 'opt' + (state.answers[state.idx] === i + 1 ? ' selected' : '');
-        btn.textContent = `${i + 1}. ${text}`;
-        btn.onclick = () => { state.answers[state.idx] = i + 1; renderQuestion(); };
-        opts.appendChild(btn);
-      });
-    }
-
-    function step(delta) {
-      const next = state.idx + delta;
-      if (next >= 0 && next < state.questions.length) {
-        state.idx = next;
-        renderQuestion();
-      }
-    }
-
-    function tick() {
-      const left = Math.max(0, Math.floor((state.expiresAt - Date.now()) / 1000));
-      const m = String(Math.floor(left / 60)).padStart(2, '0');
-      const s = String(left % 60).padStart(2, '0');
-      document.getElementById('timer').textContent = `${m}:${s}`;
-      if (left <= 0) finishTest();
-    }
-
-    async function finishTest() {
-      clearInterval(state.timerId);
-      const data = await api({ action: 'submit', nick: state.nick, answers: state.answers });
-      document.getElementById('quizView').classList.add('hidden');
-      document.getElementById('resultView').classList.remove('hidden');
-      if (!data.ok) {
-        document.getElementById('resTitle').textContent = 'Ошибка';
-        document.getElementById('resText').textContent = data.error;
-        return;
-      }
-      const labels = { PASSED: 'Устав сдан', FAILED: 'Не сдал', EXPIRED: 'Время вышло' };
-      document.getElementById('resTitle').textContent = labels[data.status] || data.status;
-      document.getElementById('resText').textContent = `Результат: ${data.score} из ${data.total} (проходной балл: ${data.passScore}).`;
-    }
-
-    function toggleAdmin(show) {
-      document.getElementById('startView').classList.toggle('hidden', show);
-      document.getElementById('adminView').classList.toggle('hidden', !show);
-    }
-
-    async function loadResults() {
-      const adminKey = document.getElementById('adminPass').value;
-      const err = document.getElementById('adminErr');
-      err.textContent = '';
-      try {
-        const data = await api({ action: 'results', adminKey });
-        if (!data.ok) { err.textContent = data.error; return; }
-        state.allRows = data.results;
-        renderRows(state.allRows);
-      } catch (e) {
-        err.textContent = 'Ошибка соединения: ' + (e.message || e);
-      }
-    }
-
-    function filterPassedOnly() {
-      renderRows(state.allRows.filter(r => r.status === 'PASSED'));
-    }
-
-    function renderRows(rows) {
-      const body = document.getElementById('adminBody');
-      body.innerHTML = rows.map(r =>
-        `<tr><td>${r.nick}</td><td>${r.startedAt}</td><td>${r.score}</td><td>${r.status}</td></tr>`
-      ).join('');
-    }
-  </script>
+    opts.appendChild(btn);
+  });
+}
+function selectAnswer(optNum) {
+  if (state.answers[state.idx] || state.finishing) return;
+  state.answers[state.idx] = optNum;
+  renderQuestion();
+  if (state.answers.every(function(a) { return a > 0; })) { setTimeout(finishTest, 450); return; }
+  const next = state.answers.findIndex(function(a, i) { return i > state.idx && !a; });
+  const target = next !== -1 ? next : state.answers.findIndex(function(a) { return !a; });
+  if (target !== -1) setTimeout(function() { state.idx = target; renderQuestion(); }, 350);
+}
+function step(d) {
+  const n = state.idx + d;
+  if (n >= 0 && n < state.questions.length) { state.idx = n; renderQuestion(); }
+}
+function tick() {
+  const left = Math.max(0, Math.floor((state.expiresAt - Date.now()) / 1000));
+  el('timer').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+  if (left <= 0) finishTest();
+}
+async function finishTest() {
+  if (state.finishing) return;
+  state.finishing = true;
+  clearInterval(state.timerId);
+  const data = await api({ action: 'submit', nick: state.nick, answers: state.answers });
+  el('quizView').classList.add('hidden');
+  el('resultView').classList.remove('hidden');
+  if (!data.ok) { el('resTitle').textContent = 'Ошибка'; el('resText').textContent = data.error; return; }
+  const labels = { PASSED: 'Устав сдан', FAILED: 'Не сдал', EXPIRED: 'Время вышло' };
+  el('resTitle').textContent = labels[data.status] || data.status;
+  el('resText').textContent = 'Результат: ' + data.score + ' из ' + data.total + ' (проходной балл: ' + data.passScore + ').';
+}
+function toggleAdmin(show) {
+  el('startView').classList.toggle('hidden', show);
+  el('adminView').classList.toggle('hidden', !show);
+}
+async function loadResults() {
+  const err = el('adminErr');
+  err.textContent = '';
+  try {
+    const data = await api({ action: 'results', adminKey: el('adminPass').value });
+    if (!data.ok) { err.textContent = data.error; return; }
+    state.allRows = data.results;
+    renderRows(state.allRows);
+  } catch (e) {
+    err.textContent = 'Ошибка соединения: ' + (e.message || e);
+  }
+}
+function filterPassedOnly() {
+  renderRows(state.allRows.filter(function(r) { return r.status === 'PASSED'; }));
+}
+function renderRows(rows) {
+  const body = el('adminBody');
+  body.innerHTML = '';
+  rows.forEach(function(r) {
+    const tr = document.createElement('tr');
+    [r.nick, r.startedAt, r.score, r.status].forEach(function(v) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+</script>
 </body>
 </html>
